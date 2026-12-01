@@ -50,7 +50,7 @@ wait "$hook_pid" || test "$?" = 143
 curl -fsS "$origin" | grep -Fx kasm-runtime-tunnel-ok
 timeout 30s /opt/google/chrome/google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage \
     --user-data-dir="$HOME/chrome-tunnel-off" --dump-dom "$origin" >/tmp/chrome-off.out 2>/tmp/chrome-off.log || true
-grep -q ERR_PROXY_CONNECTION_FAILED /tmp/chrome-off.out || {
+grep -q ERR_PROXY_CONNECTION_FAILED /tmp/chrome-off.out /tmp/chrome-off.log || {
     cat /tmp/chrome-off.log
     exit 1
 }
