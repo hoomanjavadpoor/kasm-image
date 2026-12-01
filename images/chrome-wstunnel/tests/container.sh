@@ -23,7 +23,7 @@ server_pid=$!
 hook_pid=$!
 trap 'kill "$hook_pid" "$server_pid" "$origin_pid" 2>/dev/null || true' EXIT
 
-origin=http://127.0.0.1:18389/marker
+origin=http://127.0.0.1:18389/marker.html
 for _ in {1..20}; do
     if curl --silent --fail --max-time 1 --noproxy '' --socks5-hostname 127.0.0.1:1080 "$origin" >/tmp/proxy-marker; then
         break
@@ -35,7 +35,7 @@ grep -Fx kasm-runtime-tunnel-ok /tmp/proxy-marker || {
     exit 1
 }
 
-timeout 30s /opt/google/chrome/google-chrome --headless --no-sandbox --disable-dev-shm-usage \
+timeout 30s /opt/google/chrome/google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage \
     --user-data-dir="$HOME/chrome-tunnel-on" --dump-dom "$origin" >/tmp/chrome-on.out 2>/tmp/chrome-on.log || {
     cat /tmp/chrome-on.log /tmp/kasm-hook.log
     exit 1
@@ -48,7 +48,7 @@ grep -q kasm-runtime-tunnel-ok /tmp/chrome-on.out || {
 kill "$hook_pid"
 wait "$hook_pid" || test "$?" = 143
 curl -fsS "$origin" | grep -Fx kasm-runtime-tunnel-ok
-timeout 30s /opt/google/chrome/google-chrome --headless --no-sandbox --disable-dev-shm-usage \
+timeout 30s /opt/google/chrome/google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage \
     --user-data-dir="$HOME/chrome-tunnel-off" --dump-dom "$origin" >/tmp/chrome-off.out 2>/tmp/chrome-off.log || true
 grep -q ERR_PROXY_CONNECTION_FAILED /tmp/chrome-off.out || {
     cat /tmp/chrome-off.log

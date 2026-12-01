@@ -14,7 +14,7 @@ openssl x509 -req -in "$fixture/server.csr" -CA "$fixture/ca.pem" -CAkey "$fixtu
     -CAcreateserial -days 1 -extfile "$fixture/server.ext" -out "$fixture/server.pem" 2>/dev/null
 
 mkdir "$fixture/origin"
-printf 'kasm-runtime-tunnel-ok\n' > "$fixture/origin/marker"
+printf 'kasm-runtime-tunnel-ok\n' > "$fixture/origin/marker.html"
 chmod 0755 "$fixture"
 chmod 0644 "$fixture/server.key"
 
