@@ -22,7 +22,7 @@ if [[ "${WSTUNNEL_URL:-}" != wss://?* || -z "${WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX
 fi
 
 # Suppress client logs, which can include connection details.
-RUST_LOG=off /usr/local/bin/wstunnel client --tls-verify-certificate \
+env -u NO_COLOR RUST_LOG=off /usr/local/bin/wstunnel client --tls-verify-certificate \
     -L socks5://127.0.0.1:1080 "$WSTUNNEL_URL" &
 tunnel_pid=$!
 
