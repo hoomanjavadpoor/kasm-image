@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Nine ready-to-use [Kasm Workspaces](https://kasmweb.com/) single-app images, rebuilt daily and published to the GitHub Container Registry. Add them to any Kasm deployment in seconds via the built-in registry.
+Ten ready-to-use [Kasm Workspaces](https://kasmweb.com/) single-app images, rebuilt daily and published to the GitHub Container Registry. Add them to any Kasm deployment in seconds via the built-in registry.
 
 ## Available workspaces
 
@@ -17,10 +17,11 @@ Nine ready-to-use [Kasm Workspaces](https://kasmweb.com/) single-app images, reb
 | **Warp + Cloud CLIs** | Warp Terminal · Azure CLI · AWS CLI · Google Cloud CLI · GitHub CLI · kubectl |
 | **AnyDesk** | AnyDesk remote desktop client |
 | **Tor Browser** | Official Tor Browser with the Safest security level enabled |
+| **Chrome + wstunnel** | Google Chrome with a SOCKS5 proxy through a wstunnel client |
 
-> Every image ships with **Go** (latest stable) and **Python 3** with pip/venv.
+> The original nine images ship with **Go** (latest stable) and **Python 3** with pip/venv.
 
-All images are tagged `rolling-daily` and rebuilt every night at 02:00 UTC from `kasmweb/core-ubuntu-jammy:1.19.0-rolling-daily`.
+All images are tagged `rolling-daily` and rebuilt every night at 02:00 UTC. Chrome + wstunnel uses `kasmweb/chrome:1.19.0-rolling-daily`. The other workspaces use `kasmweb/core-ubuntu-jammy:1.19.0-rolling-daily`.
 
 ---
 
@@ -34,7 +35,7 @@ Add the entire collection to Kasm in one step.
    https://hoomanjavadpoor.github.io/kasm-image/
    ```
    > Kasm auto-discovers the schema version — add the base URL above (without `/1.1/`).
-3. Click **Save**. All nine workspaces will appear under **Workspaces → Add Workspace → From Registry**.
+3. Click **Save**. All ten workspaces will appear under **Workspaces → Add Workspace → From Registry**.
 
 
 ---
@@ -56,8 +57,9 @@ Add the entire collection to Kasm in one step.
    | Warp + Cloud CLIs | `ghcr.io/hoomanjavadpoor/kasm-warp-cloudcli:rolling-daily` |
    | AnyDesk | `ghcr.io/hoomanjavadpoor/kasm-anydesk:rolling-daily` |
    | Tor Browser | `ghcr.io/hoomanjavadpoor/kasm-tor-browser:rolling-daily` |
+   | Chrome + wstunnel | `ghcr.io/hoomanjavadpoor/kasm-chrome-wstunnel:rolling-daily` |
 
-4. Leave all other settings at their defaults and click **Save**.
+4. For Chrome + wstunnel, configure the [runtime environment](#chrome--wstunnel-runtime-configuration). Click **Save**.
 
 ---
 
@@ -78,6 +80,21 @@ APP_ARGS=--disable-gpu
 
 ### Tor Browser — privacy limitations
 The Tor Browser image downloads the latest stable Linux release during each daily build and verifies its official signing-key fingerprint and archive signature. It keeps Tor Browser's built-in protections, enables the Safest security level, and does not install extensions or maximize the browser window. Browser traffic is routed through Tor, but this cannot guarantee anonymity: your Kasm host/network can still identify your connection to the workspace, and logging into personal accounts or sharing identifying information can reveal who you are. See the [Tor Project's safety guidance](https://support.torproject.org/faq/staying-anonymous/).
+
+### Chrome + wstunnel runtime configuration
+
+In **Admin → Workspaces → Chrome + wstunnel → Docker Run Config Override**, add the following JSON and replace the example values in Kasm. Launch a new session after saving.
+
+```json
+{
+  "environment": {
+    "WSTUNNEL_URL": "wss://tunnel.example.invalid",
+    "WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX": "REPLACE_WITH_SERVER_PREFIX"
+  }
+}
+```
+
+Kasm supplies both values when it creates the session. Keep your real values in your Kasm deployment. The wstunnel client verifies the server's TLS certificate and listens on `127.0.0.1:1080` inside the session. Chrome uses that SOCKS5 listener through a managed policy. If the tunnel is down, proxied Chrome requests fail. Kasm's session connection and other container traffic use their normal network paths.
 
 ### GHCR visibility
 All images are published as **public** packages on GHCR. No authentication is needed to pull them.
