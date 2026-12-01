@@ -9,6 +9,7 @@ if env -u WSTUNNEL_URL -u WSTUNNEL_HTTP_UPGRADE_PATH_PREFIX /dockerstartup/custo
     exit 1
 fi
 
+export HOME="$(mktemp -d)"
 export SSL_CERT_FILE=/fixture/ca.pem
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_COLOR
 
@@ -34,8 +35,11 @@ grep -Fx kasm-runtime-tunnel-ok /tmp/proxy-marker || {
     exit 1
 }
 
-timeout 30s google-chrome --headless --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/chrome-tunnel-on \
-    --dump-dom "$origin" >/tmp/chrome-on.out 2>/tmp/chrome-on.log
+timeout 30s /opt/google/chrome/google-chrome --headless --no-sandbox --disable-dev-shm-usage \
+    --user-data-dir="$HOME/chrome-tunnel-on" --dump-dom "$origin" >/tmp/chrome-on.out 2>/tmp/chrome-on.log || {
+    cat /tmp/chrome-on.log /tmp/kasm-hook.log
+    exit 1
+}
 grep -q kasm-runtime-tunnel-ok /tmp/chrome-on.out || {
     cat /tmp/chrome-on.log /tmp/kasm-hook.log
     exit 1
@@ -44,8 +48,8 @@ grep -q kasm-runtime-tunnel-ok /tmp/chrome-on.out || {
 kill "$hook_pid"
 wait "$hook_pid" || test "$?" = 143
 curl -fsS "$origin" | grep -Fx kasm-runtime-tunnel-ok
-timeout 30s google-chrome --headless --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/chrome-tunnel-off \
-    --dump-dom "$origin" >/tmp/chrome-off.out 2>/tmp/chrome-off.log || true
+timeout 30s /opt/google/chrome/google-chrome --headless --no-sandbox --disable-dev-shm-usage \
+    --user-data-dir="$HOME/chrome-tunnel-off" --dump-dom "$origin" >/tmp/chrome-off.out 2>/tmp/chrome-off.log || true
 grep -q ERR_PROXY_CONNECTION_FAILED /tmp/chrome-off.out || {
     cat /tmp/chrome-off.log
     exit 1
