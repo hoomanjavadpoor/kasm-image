@@ -57,12 +57,13 @@ jobs:
             org.opencontainers.image.title=kasm-${{ matrix.image }}
             org.opencontainers.image.description=Kasm single-app workspace – ${{ matrix.image }}
 
-      - name: Build and push Docker image
+      - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: images/${{ matrix.image }}/Dockerfile
           push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Always pull the base image so rolling-daily picks up Kasm updates
@@ -71,6 +72,10 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
           platforms: linux/amd64
+
+      - name: Test Chrome through a local wstunnel
+        if: github.event_name == 'pull_request'
+        run: bash images/chrome-wstunnel/tests/smoke.sh "${REGISTRY}/${GITHUB_REPOSITORY_OWNER}/kasm-chrome-wstunnel:rolling-daily"
 
       - name: Make GHCR package public
         if: github.event_name != 'pull_request'
