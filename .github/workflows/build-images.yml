@@ -28,7 +28,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(github.event_name == 'pull_request' && '["chrome-wstunnel"]' || '["lens-cloudcli","freelens-cloudcli","codex","bruno","antigravity","claude-code","warp-cloudcli","anydesk","tor-browser","chrome-wstunnel"]') }}
+        image: >-
+          ${{ fromJSON(
+            github.event_name == 'pull_request' && '["chrome-wstunnel"]' ||
+            '["lens-cloudcli","freelens-cloudcli","codex","bruno","antigravity","claude-code","warp-cloudcli","anydesk","tor-browser","chrome-wstunnel"]'
+          ) }}
 
     steps:
       - name: Checkout repository

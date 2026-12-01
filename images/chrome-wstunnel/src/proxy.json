@@ -6,5 +6,5 @@
   },
   "QuicAllowed": false,
   "WebRtcIPHandling": "disable_non_proxied_udp",
-  "DnsPrefetchingEnabled": false
+  "NetworkPredictionOptions": 2
 }
